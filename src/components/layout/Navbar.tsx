@@ -91,14 +91,14 @@ export default function Navbar() {
           </div>
 
           {/* Enhanced desktop navigation with better responsive breakpoints */}
-          <div className="hidden md:ml-8 md:flex md:space-x-1">
+          <div className="hidden min-[1360px]:ml-8 min-[1360px]:flex min-[1360px]:space-x-1">
             {NAV_ITEMS.map((item) => (
               <NavItem key={item.name} item={item} />
             ))}
           </div>
 
           {/* Enhanced mobile menu button with better touch targets */}
-          <div className="-mr-2 flex items-center md:hidden">
+          <div className="-mr-2 flex items-center min-[1360px]:hidden">
             <Button
               onClick={toggleMobileMenu}
               variant="ghost"
@@ -121,7 +121,7 @@ export default function Navbar() {
       {/* Enhanced mobile menu with improved accessibility */}
       {mobileMenuOpen && (
         <div
-          className="md:hidden bg-background/95 backdrop-blur-sm border-t border-border"
+          className="min-[1360px]:hidden bg-background/95 backdrop-blur-sm border-t border-border"
           id="mobile-menu"
           role="menu"
           aria-label="Mobile navigation menu"
