@@ -3,6 +3,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useDatabase } from '@/contexts/DatabaseContext';
+import { storage } from '@/lib/utils/storage';
+
+type SaleRecord = { total?: number; product?: string; date?: string };
+type ExpenseRecord = { amount?: number };
+type InventoryRecord = { id?: string };
 
 // Dynamic imports for heavy components to enable code splitting
 const DashboardContent = dynamic(() => import('@/components/dashboard/DashboardContent'), {
@@ -40,11 +45,33 @@ type TaxRecord = {
 export default function Dashboard() {
   const [weather, setWeather] = useState<WeatherSummary | null>(null);
   const [tax, setTax] = useState<TaxSummary | null>(null);
+  const [stats, setStats] = useState({ totalSales: 0, totalExpenses: 0, profit: 0, inventoryItems: 0 });
+  const [recentSale, setRecentSale] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const { getAll } = useDatabase();
+  const { getAll, isInitialized, error: databaseError } = useDatabase();
 
   const loadDashboardData = useCallback(async () => {
-    // Using dynamic import to defer weather data loading for faster initial render
+    if (!isInitialized && !databaseError) return;
+
+    const sales = storage.get<SaleRecord[]>('sales', []);
+    const expenses = storage.get<ExpenseRecord[]>('expenses', []);
+    const inventory = storage.get<InventoryRecord[]>('inventory', []);
+    const totalSales = sales.reduce((sum, row) => sum + (Number(row.total) || 0), 0);
+    const totalExpenses = expenses.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+    setStats({
+      totalSales,
+      totalExpenses,
+      profit: totalSales - totalExpenses,
+      inventoryItems: inventory.length,
+    });
+    const latest = sales[sales.length - 1];
+    setRecentSale(latest?.product ? `${latest.product}${latest.date ? ` · ${latest.date}` : ''}` : null);
+
+    if (!isInitialized) {
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const weatherData = await getAll('weather') as Array<{ temperature: number; condition: string }>;
       if (weatherData.length > 0) {
@@ -83,7 +110,7 @@ export default function Dashboard() {
     }
 
     setIsLoading(false);
-  }, [getAll]);
+  }, [databaseError, getAll, isInitialized]);
 
   useEffect(() => {
     loadDashboardData();
@@ -100,5 +127,5 @@ export default function Dashboard() {
     );
   }
 
-  return <DashboardContent stats={{ totalSales: 0, totalExpenses: 0, profit: 0, inventoryItems: 0 }} weather={weather} tax={tax} />;
+  return <DashboardContent stats={stats} weather={weather} tax={tax} recentSale={recentSale} />;
 }

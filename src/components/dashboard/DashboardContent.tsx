@@ -26,9 +26,10 @@ interface DashboardContentProps {
   stats: DashboardStats;
   weather: WeatherSummary | null;
   tax: TaxSummary | null;
+  recentSale: string | null;
 }
 
-export default React.memo(function DashboardContent({ stats, weather, tax }: DashboardContentProps) {
+export default React.memo(function DashboardContent({ stats, weather, tax, recentSale }: DashboardContentProps) {
   const prefersReducedMotion = useMotionPreference();
 
   // Memoize expensive calculations for performance
@@ -79,7 +80,7 @@ export default React.memo(function DashboardContent({ stats, weather, tax }: Das
           Farm Dashboard
         </h1>
         <p className="text-body-large text-muted-foreground max-w-2xl mx-auto">
-          Monitor your agricultural operations, track performance metrics, and manage your farm efficiently
+          These figures come from demonstration records saved in this browser. They are not live farm accounts.
         </p>
       </motion.div>
 
@@ -103,7 +104,7 @@ export default React.memo(function DashboardContent({ stats, weather, tax }: Das
                 ${stats.totalSales.toLocaleString()}
               </div>
               <p className="text-responsive-xs text-muted-foreground mt-1">
-                <span className="text-green-600">+20.1%</span> from last month
+                Sum of demonstration sales in this browser
               </p>
             </CardContent>
           </Card>
@@ -127,7 +128,7 @@ export default React.memo(function DashboardContent({ stats, weather, tax }: Das
                 ${stats.totalExpenses.toLocaleString()}
               </div>
               <p className="text-responsive-xs text-muted-foreground mt-1">
-                <span className="text-red-600">+5.2%</span> from last month
+                Sum of demonstration expenses in this browser
               </p>
             </CardContent>
           </Card>
@@ -277,18 +278,14 @@ export default React.memo(function DashboardContent({ stats, weather, tax }: Das
               <div className="space-y-3">
                 <Badge
                   variant="secondary"
-                  className="bg-green-100 text-green-800"
-                  aria-label="Farm systems status: All operational"
+                  className="bg-amber-100 text-amber-900"
+                  aria-label="Demonstration status: no farm sensors connected"
                 >
-                  All Systems Operational
+                  Demonstration only
                 </Badge>
                 <p className="text-responsive-sm text-muted-foreground">
-                  System status normal • All sensors reporting healthy data
+                  No farm sensors are connected. This screen does not report live equipment or animal health.
                 </p>
-                <div className="flex items-center gap-2 text-responsive-xs text-muted-foreground">
-                  <div className="w-2 h-2 bg-green-500 rounded-full" aria-hidden="true"></div>
-                  Last updated: {new Date().toLocaleTimeString()}
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -343,9 +340,9 @@ export default React.memo(function DashboardContent({ stats, weather, tax }: Das
                 <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-lg">
                   <div className="w-2 h-2 bg-accent rounded-full" aria-hidden="true"></div>
                   <div>
-                    <p className="text-responsive-sm font-medium">No recent sales</p>
+                    <p className="text-responsive-sm font-medium">{recentSale || 'No demonstration sales yet'}</p>
                     <p className="text-responsive-xs text-muted-foreground">
-                      Sales records will appear here after transactions
+                      Sales saved in this browser appear here. They are demonstration records.
                     </p>
                   </div>
                 </div>

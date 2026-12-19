@@ -8,7 +8,7 @@ This note describes the secured replacement prepared on GitHub branch `cursor/fa
 
 ## What the live demonstration does today
 
-Checked again on 2026-12-19 at about 16:31 Africa/Lagos. `/test-db/` still returned 200 on the live host.
+Checked again on 2026-12-19 at about 17:14 Africa/Lagos. The live root `Last-Modified` was still 15:03:31 UTC, and `/test-db/` still returned 200.
 
 - Anyone with the link can open it. There is no site-wide warning that real farm records must not be entered.
 - `/test-db/` still shows the Database Test Page, with Add Item and Clear All controls.
@@ -28,6 +28,8 @@ Checked again on 2026-12-19 at about 16:31 Africa/Lagos. `/test-db/` still retur
 - Poultry rows saved in this demonstration are labeled as demonstration test data.
 - `next.config.js` declares browser security headers for a Node host. Static export does not apply `headers()`. `public/_headers` repeats those values for hosts that read that file.
 - Unused PDF and spreadsheet libraries with known advisories are removed from `package.json`. Next.js is moved to 15.5.31. After `npm audit fix`, the production audit still reports PostCSS advisories inside Next.js 15.5.31. The offered fix is Next.js 16, which was not installed because it is a breaking change.
+- The replacement dashboard reads demonstration sales, expenses, and inventory saved in the browser. It no longer shows the placeholder trends "+20.1%" and "+5.2%", and it no longer claims that farm sensors are connected.
+- Pull-request checks on `94e57ce` passed on Node 20 and Node 22: lint, type-check, 22 unit tests, the production build, and 10 accessibility tests.
 
 ## Access options for Emmanuel
 

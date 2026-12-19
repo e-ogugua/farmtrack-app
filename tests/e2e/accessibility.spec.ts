@@ -19,6 +19,9 @@ async function expectNoAxeViolations(page: Page) {
 test.describe('Accessibility Audits', () => {
   test('dashboard has no serious accessibility violations', async ({ page }) => {
     await openPage(page, '/dashboard/', 'dashboard-title')
+    await expect(page.getByText('+20.1%')).toHaveCount(0)
+    await expect(page.getByText('+5.2%')).toHaveCount(0)
+    await expect(page.getByText('No farm sensors are connected.')).toBeVisible()
     await expectNoAxeViolations(page)
   })
 
