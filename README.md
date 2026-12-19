@@ -17,6 +17,7 @@ FarmTrack implements systematic tracking solutions for agricultural management c
 - **Weather Integration** - Environmental data for operational planning
 - **Tax Management** - Financial calculations and record compliance
 - **Reports and Analytics** - Data export and operational insights
+- **Poultry records** - Flock counts, deaths, eggs, and feed for controlled testing. Pilot rows are labeled as test data. Records stay in the browser.
 
 ## Installation
 

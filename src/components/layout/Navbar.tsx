@@ -59,7 +59,9 @@ export default function Navbar() {
           icon={item.icon}
           className={cn(
             isMobile ? 'mr-3' : 'mr-2',
-            active ? 'text-primary' : 'text-muted-foreground group-hover:text-primary'
+            active
+              ? (isMobile ? 'text-primary-foreground' : 'text-primary')
+              : 'text-muted-foreground group-hover:text-primary'
           )}
         />
         <span className="font-medium">{item.name}</span>
