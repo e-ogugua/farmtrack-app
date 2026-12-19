@@ -26,7 +26,7 @@ A local commercial pilot with sign-in, farm isolation, and SQLite storage is sta
 ## Installation
 
 ### Prerequisites
-- Node.js 18 or later
+- Node.js 20 or later
 - npm or yarn package manager
 
 ### Setup

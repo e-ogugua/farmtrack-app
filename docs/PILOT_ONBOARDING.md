@@ -12,7 +12,7 @@ This pilot is a local server. It is not the public demonstration at https://farm
 - Gives owner, manager, and worker roles. Workers can add records. Only owners and managers can correct records. Only the owner can download a backup.
 - Stores flocks, egg collections, feed, mortality, broiler weights, medication, movements, expenses, sales, inventory, and contacts in SQLite.
 - Exports CSV and an owner backup.
-- Uses bird-days for egg and feed rates: each egg, feed, or mortality row contributes the flock's bird count for that day.
+- Uses bird-days for egg and feed rates. Each flock counts once per date, using the bird count stored on that flock-day. A later feed or mortality row for the same flock and date does not add the birds again.
 - Shows a warning that real farm records must not be entered.
 
 ## Local start

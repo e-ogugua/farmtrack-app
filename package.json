@@ -16,6 +16,7 @@
     "pilot": "node pilot/server.mjs",
     "test:pilot": "node --test pilot/server.test.mjs",
     "test:coverage": "vitest run --coverage",
+    "test:accessibility": "playwright test tests/e2e/accessibility.spec.ts --project=chromium",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "ci": "npm run lint && npm run type-check && npm run test:run && npm run build"

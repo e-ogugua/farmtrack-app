@@ -8,14 +8,16 @@ This note describes the secured replacement prepared on GitHub branch `cursor/fa
 
 ## What the live demonstration does today
 
-Checked again on 2026-12-19 at about 16:22 Africa/Lagos. `/test-db/` still returned 200 on the live host.
+Checked again on 2026-12-19 at about 16:31 Africa/Lagos. `/test-db/` still returned 200 on the live host.
 
-- Anyone with the link can open it.
-- `/test-db/` returned the database test page.
-- `/lighthouse-report.json` and `/playwright-report/index.html` returned 404 on the live host. Those files were still in the GitHub tree that was copied for publication.
-- Response headers included HSTS, `X-Frame-Options: SAMEORIGIN`, and `Content-Security-Policy: frame-ancestors 'self'`. They did not include `X-Content-Type-Options` or `Referrer-Policy`.
+- Anyone with the link can open it. There is no site-wide warning that real farm records must not be entered.
+- `/test-db/` still shows the Database Test Page, with Add Item and Clear All controls.
+- `/lighthouse-report.json` and `/playwright-report/index.html` returned 404 on the live host.
+- Response headers included HSTS, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`, and `X-Robots-Tag: noindex`. They did not include `X-Content-Type-Options` or `Referrer-Policy`. `Access-Control-Allow-Origin: *` was present.
+- The dashboard shows placeholder trend text such as "+20.1% from last month" beside zero totals. Those figures are not farm records.
+- The poultry screen starts empty. Its subtitle says the rows are for controlled testing. After the labeled PoshPOULE pilot records are loaded, those rows are marked as pilot test data.
+- Live poultry checks still say counts must be zero or more. They do not require whole numbers, real calendar dates, or one daily record per farm, flock, and date.
 - Poultry records stay in the visitor's browser. There is no sign-in, no server database, and no farm-level isolation between people who use the same browser profile.
-- The poultry screen starts empty. Pilot rows appear only after someone loads the labeled PoshPOULE test records.
 
 ## Replacement prepared, not published
 
