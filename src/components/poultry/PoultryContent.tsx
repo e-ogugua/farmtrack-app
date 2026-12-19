@@ -84,7 +84,7 @@ export default function PoultryContent() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Card><CardHeader><CardTitle>{summary.latestBirds}</CardTitle><CardDescription>Birds after each flock's latest record</CardDescription></CardHeader></Card>
+        <Card><CardHeader><CardTitle>{summary.latestBirds}</CardTitle><CardDescription>Birds after each flock&apos;s latest record</CardDescription></CardHeader></Card>
         <Card><CardHeader><CardTitle>{summary.eggsCollected}</CardTitle><CardDescription>Eggs collected</CardDescription></CardHeader></Card>
         <Card><CardHeader><CardTitle>{summary.deaths}</CardTitle><CardDescription>Deaths recorded</CardDescription></CardHeader></Card>
         <Card><CardHeader><CardTitle>{summary.feedKg.toFixed(1)} kg</CardTitle><CardDescription>Feed recorded</CardDescription></CardHeader></Card>
