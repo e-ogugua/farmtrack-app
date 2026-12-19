@@ -39,6 +39,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local commercial pilot database
+/pilot/data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

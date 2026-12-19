@@ -8,7 +8,7 @@ This note describes the secured replacement prepared on GitHub branch `cursor/fa
 
 ## What the live demonstration does today
 
-Checked on 2026-12-19:
+Checked again on 2026-12-19 at about 16:22 Africa/Lagos. `/test-db/` still returned 200 on the live host.
 
 - Anyone with the link can open it.
 - `/test-db/` returned the database test page.
@@ -45,4 +45,6 @@ A later publish of the replacement still needs explicit approval. Restricting ac
 
 ## Still not a production system
 
-Authentication, farm isolation, a shared database, roles, and server authorization are not implemented. Browser storage cannot protect real farm records on a public link.
+The public demonstration still has no authentication, farm isolation, or shared database. Browser storage cannot protect real farm records on a public link.
+
+A separate local commercial pilot now lives in `pilot/`. It adds sign-in, farm isolation, roles, and SQLite storage for a controlled demonstration. It has not been published. See `docs/PILOT_ONBOARDING.md`.

@@ -21,6 +21,8 @@ FarmTrack implements systematic tracking solutions for agricultural management c
 
 This repository's public deployment is a demonstration only. Do not enter real farm records. See `docs/DEMO_SECURITY.md` for the live-app limits, the GitHub and Origin relationship, and the access options waiting for approval.
 
+A local commercial pilot with sign-in, farm isolation, and SQLite storage is started with `npm run pilot`. It is not the public demonstration. See `docs/PILOT_ONBOARDING.md`.
+
 ## Installation
 
 ### Prerequisites
