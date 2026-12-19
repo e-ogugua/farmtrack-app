@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/lighthouse-report.json
 
 # next.js
 /.next/

@@ -17,7 +17,9 @@ FarmTrack implements systematic tracking solutions for agricultural management c
 - **Weather Integration** - Environmental data for operational planning
 - **Tax Management** - Financial calculations and record compliance
 - **Reports and Analytics** - Data export and operational insights
-- **Poultry records** - Flock counts, deaths, eggs, and feed for controlled testing. Pilot rows are labeled as test data. Records stay in the browser.
+- **Poultry records** - Flock counts, deaths, eggs, feed, and bird movements for controlled testing. Pilot rows are labeled as test data. Records stay in the browser. Egg and feed rates use bird-days. One daily record is kept for each farm, flock, and date.
+
+This repository's public deployment is a demonstration only. Do not enter real farm records. See `docs/DEMO_SECURITY.md` for the live-app limits, the GitHub and Origin relationship, and the access options waiting for approval.
 
 ## Installation
 
