@@ -2,7 +2,8 @@ import {
   Home, 
   Activity, 
   Users, 
-  Package, 
+  Package,
+  Bird,
   BarChart2,
   ShoppingBag,
   FileText,
@@ -61,6 +62,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ShoppingBag,
     description: 'Revenue tracking and sales management',
     roles: ['admin', 'manager', 'sales']
+  },
+  {
+    name: 'Poultry',
+    href: '/poultry',
+    icon: Bird,
+    description: 'Flock counts, mortality, eggs, and feed',
+    roles: ['admin', 'manager', 'worker']
   },
   {
     name: 'Inventory',

@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 
 // Check if we're in a browser environment
 const isBrowser = typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
@@ -37,16 +37,15 @@ export function useIndexedDB({
   const [db, setDb] = useState<IDBDatabase | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
-  // Handle errors consistently
-  const handleError = useCallback(
-    (err: unknown) => {
-      const error = err instanceof Error ? err : new Error(String(err));
-      setError(error);
-      onError(error);
-    },
-    [onError]
-  );
+  // Keep this callback stable. A new onError function from the parent must not reopen the database.
+  const handleError = useCallback((err: unknown) => {
+    const nextError = err instanceof Error ? err : new Error(String(err));
+    setError(nextError);
+    onErrorRef.current(nextError);
+  }, []);
 
   // Initialize IndexedDB only on the client side
   useEffect(() => {
@@ -55,31 +54,33 @@ export function useIndexedDB({
     }
 
     let isMounted = true;
-    
+    let opened: IDBDatabase | null = null;
+
     const initDB = () => {
       try {
         const request = indexedDB.open(name, version);
-        
+
         request.onerror = (event) => {
           const target = event.target as IDBOpenDBRequest;
           if (isMounted) handleError(target.error);
         };
-        
+
         request.onsuccess = () => {
-          if (isMounted) {
-            const db = request.result;
-            setDb(db);
-            setIsInitialized(true);
+          opened = request.result;
+          if (!isMounted) {
+            opened.close();
+            return;
           }
+          setDb(opened);
+          setIsInitialized(true);
         };
-        
+
         request.onupgradeneeded = (event) => {
-          const db = (event.target as IDBOpenDBRequest).result;
-          // Create object stores if they don't exist
+          const database = (event.target as IDBOpenDBRequest).result;
           const storeNames: StoreName[] = ['activities', 'inventory', 'sales', 'expenses', 'labour', 'weather', 'tax-records'];
           storeNames.forEach(storeName => {
-            if (!db.objectStoreNames.contains(storeName)) {
-              db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+            if (!database.objectStoreNames.contains(storeName)) {
+              database.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
             }
           });
         };
@@ -87,16 +88,15 @@ export function useIndexedDB({
         if (isMounted) handleError(err);
       }
     };
-    
+
     initDB();
-    
+
     return () => {
       isMounted = false;
-      if (db) {
-        db.close();
-      }
+      opened?.close();
     };
-  }, [name, version, handleError, db]);
+  }, [name, version, handleError]);
+
   
   // Add operation
   const add = useCallback(async <T,>(storeName: StoreName, item: Omit<T, 'id'>): Promise<IDBValidKey> => {

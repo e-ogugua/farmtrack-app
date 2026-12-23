@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/lighthouse-report.json
 
 # next.js
 /.next/
@@ -35,6 +38,9 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# local commercial pilot database
+/pilot/data/
 
 # typescript
 *.tsbuildinfo

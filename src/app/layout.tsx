@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "FarmTrack – An EmmanuelOS Agricultural Module",
-  description: "Agricultural management system for activity tracking, inventory control, financial monitoring, and operational data analysis.",
+  description: "Public demonstration of farm record screens. Not a production agricultural management system. Do not enter real farm records.",
   keywords: ["farm management", "agriculture", "record keeping", "inventory", "financial tracking", "productivity"],
   authors: [{ name: "CEO – Chukwuka Emmanuel Ogugua" }],
   creator: "FarmTrack – An EmmanuelOS Agricultural Module",
@@ -72,11 +72,11 @@ export const metadata: Metadata = {
     creator: "@emmanuelos",
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
     googleBot: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
       'max-video-preview': -1,
       'max-image-preview': 'large',
       'max-snippet': -1,
@@ -109,6 +109,9 @@ export default function RootLayout({
 
             <div className="min-h-screen flex flex-col">
               <Navbar />
+              <div className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="status">
+                Public demonstration only. Do not enter real farm records. Data stays in this browser and is labeled as test data. This is not a production farm system.
+              </div>
               <main
                 id="main-content"
                 className="flex-1 focus:outline-none"
