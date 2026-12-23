@@ -11,6 +11,7 @@ This pilot is a local server. It is not the public demonstration at https://farm
 - Keeps each farm's flocks, records, suppliers, and customers separate.
 - Gives owner, manager, and worker roles. Workers can add records. Only owners and managers can correct records. Only the owner can download a backup.
 - Stores flocks, egg collections, feed, mortality, broiler weights, medication, movements, expenses, sales, inventory, and contacts in SQLite.
+- Records sales and expenses in NGN, USD, GBP, or EUR. Cash movement is sales minus expenses in the same currency. Currencies are not converted, and cash movement is not called profit.
 - Exports CSV and an owner backup.
 - Uses bird-days for egg and feed rates. Each flock counts once per date, using the bird count stored on that flock-day. A later feed or mortality row for the same flock and date does not add the birds again.
 - Shows a warning that real farm records must not be entered.
@@ -37,7 +38,8 @@ The seeded password is set by `FARMTRACK_PILOT_PASSWORD`. If that variable is un
 ## What this pilot does not do
 
 - It does not replace the public static demonstration.
-- It has no subscriptions or payments.
+- It has no subscriptions or payments. A later subscription would need a separate entitlement check. No payment collection is enabled.
+- It is online-only. Offline entry and later synchronization are not implemented in this pilot.
 - It is not offline. The public demonstration remains browser-local.
 - It has not been reviewed as a production agricultural system.
 

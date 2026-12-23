@@ -19,6 +19,15 @@ const DEMO_PASSWORD = process.env.FARMTRACK_PILOT_PASSWORD || "pilot-demo-only";
 
 const loginAttempts = new Map();
 
+function tokenHash(token) {
+  return createHash("sha256").update(String(token)).digest("hex");
+}
+
+function sessionCookie(token, maxAge) {
+  const secure = process.env.FARMTRACK_PILOT_SECURE === "1" ? "; Secure" : "";
+  return `farmtrack_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;
+}
+
 function hashPassword(password, salt = randomBytes(16).toString("hex")) {
   const hash = scryptSync(password, salt, 32).toString("hex");
   return `${salt}:${hash}`;
@@ -187,7 +196,7 @@ function sessionUser(db, req) {
     JOIN users ON users.id = sessions.user_id
     JOIN memberships ON memberships.user_id = users.id AND memberships.farm_id = sessions.farm_id
     WHERE sessions.token = ?
-  `).get(token);
+  `).get(tokenHash(token));
   if (!row || row.expires_at < Date.now()) return null;
   return row;
 }
@@ -218,8 +227,23 @@ function summary(db, farmId) {
   const eggs = records.filter((row) => row.kind === "eggs").reduce((sum, row) => sum + row.eggs, 0);
   const deaths = records.filter((row) => row.kind === "mortality").reduce((sum, row) => sum + row.deaths, 0);
   const feed = records.filter((row) => row.kind === "feed").reduce((sum, row) => sum + row.feedKg, 0);
-  const expenses = records.filter((row) => row.kind === "expense").reduce((sum, row) => sum + row.amount, 0);
-  const sales = records.filter((row) => row.kind === "sale").reduce((sum, row) => sum + row.amount, 0);
+  const money = (kind) => {
+    const totals = {};
+    for (const row of records.filter((item) => item.kind === kind)) {
+      const currency = row.currency || "NGN";
+      totals[currency] = Math.round(((totals[currency] || 0) + Number(row.amount || 0)) * 100) / 100;
+    }
+    return totals;
+  };
+  const salesByCurrency = money("sale");
+  const expensesByCurrency = money("expense");
+  const currencies = [...new Set([...Object.keys(salesByCurrency), ...Object.keys(expensesByCurrency)])].sort();
+  const cashMovementByCurrency = {};
+  for (const currency of currencies) {
+    cashMovementByCurrency[currency] = Math.round(((salesByCurrency[currency] || 0) - (expensesByCurrency[currency] || 0)) * 100) / 100;
+  }
+  const expenses = expensesByCurrency.NGN || 0;
+  const sales = salesByCurrency.NGN || 0;
   const flockDays = new Map();
   for (const row of records) {
     if (row.kind === "eggs" || row.kind === "feed" || row.kind === "mortality") {
@@ -233,6 +257,9 @@ function summary(db, farmId) {
     feedKg: Math.round(feed * 1000) / 1000,
     expenses,
     sales,
+    salesByCurrency,
+    expensesByCurrency,
+    cashMovementByCurrency,
     birdDays,
     eggsPerBirdDay: birdDays ? Math.round((eggs / birdDays) * 1000) / 1000 : 0,
     feedKgPerBirdDay: birdDays ? Math.round((feed / birdDays) * 1000) / 1000 : 0,
@@ -248,8 +275,8 @@ function recordPayload(body) {
     mortality: ["deaths", "birds"],
     growth: ["averageKg"],
     medication: ["product"],
-    expense: ["amount"],
-    sale: ["amount"],
+    expense: ["amount", "currency"],
+    sale: ["amount", "currency"],
     inventory: ["item", "quantity"],
     movement: ["movement", "birdsMoved"],
   }[body.kind] || [];
@@ -275,7 +302,12 @@ function validateRecord(body, flocks) {
   if (kind === "feed" && !(typeof body.feedKg === "number" && body.feedKg >= 0)) errors.push("Feed must be zero or more.");
   if (kind === "growth" && !(typeof body.averageKg === "number" && body.averageKg > 0)) errors.push("Average weight must be greater than zero.");
   if (kind === "medication" && !(typeof body.product === "string" && body.product.trim())) errors.push("Medication name is required.");
-  if ((kind === "expense" || kind === "sale") && !(typeof body.amount === "number" && body.amount >= 0)) errors.push("Amount must be zero or more.");
+  if (kind === "expense" || kind === "sale") {
+    if (!(typeof body.amount === "number" && body.amount >= 0)) errors.push("Amount must be zero or more.");
+    const currency = String(body.currency || "NGN").toUpperCase();
+    if (!["NGN", "USD", "GBP", "EUR"].includes(currency)) errors.push("Currency must be NGN, USD, GBP, or EUR.");
+    else body.currency = currency;
+  }
   if (kind === "inventory" && (!(typeof body.item === "string" && body.item.trim()) || !whole(body.quantity))) {
     errors.push("Inventory needs an item name and a whole quantity.");
   }
@@ -338,14 +370,14 @@ export function createPilot(options = {}) {
         const membership = db.prepare("SELECT farm_id, role FROM memberships WHERE user_id = ? ORDER BY farm_id LIMIT 1").get(user.id);
         const token = randomBytes(24).toString("hex");
         db.prepare("INSERT INTO sessions (token, user_id, farm_id, expires_at) VALUES (?, ?, ?, ?)").run(
-          token,
+          tokenHash(token),
           user.id,
           membership.farm_id,
           Date.now() + 12 * 60 * 60 * 1000,
         );
         audit(db, { id: user.id, farm_id: membership.farm_id }, "login", user.email);
         json(res, 200, { ok: true }, {
-          "set-cookie": `farmtrack_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`,
+          "set-cookie": sessionCookie(token, 43200),
         });
         return;
       }
@@ -359,8 +391,8 @@ export function createPilot(options = {}) {
       }
 
       if (req.method === "POST" && url.pathname === "/api/logout") {
-        db.prepare("DELETE FROM sessions WHERE token = ?").run(user.token);
-        json(res, 200, { ok: true }, { "set-cookie": "farmtrack_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0" });
+        db.prepare("DELETE FROM sessions WHERE token = ?").run(tokenHash(cookie(req, "farmtrack_session")));
+        json(res, 200, { ok: true }, { "set-cookie": sessionCookie("", 0) });
         return;
       }
 
@@ -442,6 +474,16 @@ export function createPilot(options = {}) {
           return;
         }
         const payload = recordPayload(next);
+        if (existing.kind === "mortality") {
+          const delta = Number(next.deaths) - Number(current.deaths || 0);
+          db.prepare("UPDATE flocks SET birds = MAX(0, birds - ?) WHERE id = ? AND farm_id = ?").run(delta, existing.flock_id, user.farm_id);
+          payload.birds = db.prepare("SELECT birds FROM flocks WHERE id = ? AND farm_id = ?").get(existing.flock_id, user.farm_id).birds;
+        }
+        if (existing.kind === "movement") {
+          const signed = (kind, count) => (["addition", "transfer_in"].includes(kind) ? count : -count);
+          const delta = signed(next.movement, Number(next.birdsMoved)) - signed(current.movement, Number(current.birdsMoved || 0));
+          db.prepare("UPDATE flocks SET birds = MAX(0, birds + ?) WHERE id = ? AND farm_id = ?").run(delta, existing.flock_id, user.farm_id);
+        }
         db.prepare("UPDATE records SET payload = ? WHERE id = ? AND farm_id = ?").run(JSON.stringify(payload), existing.id, user.farm_id);
         audit(db, user, "correct", `record ${existing.id}`);
         json(res, 200, { ok: true, summary: summary(db, user.farm_id) });
@@ -495,6 +537,67 @@ export function createPilot(options = {}) {
           records: farmRecords(db, user.farm_id),
           parties: db.prepare("SELECT kind, name, phone FROM parties WHERE farm_id = ?").all(user.farm_id),
         });
+        return;
+      }
+
+      if (req.method === "POST" && url.pathname === "/api/restore") {
+        if (user.role !== "owner") {
+          json(res, 403, { error: "Only the farm owner can restore a backup." });
+          return;
+        }
+        const body = await readBody(req);
+        if (Number(body.farmId) !== Number(user.farm_id)) {
+          json(res, 400, { error: "This backup belongs to a different farm." });
+          return;
+        }
+        if (!Array.isArray(body.flocks) || !Array.isArray(body.records) || !Array.isArray(body.parties)) {
+          json(res, 400, { error: "Backup is missing flocks, records, or parties." });
+          return;
+        }
+        db.exec("BEGIN");
+        try {
+          db.prepare("DELETE FROM records WHERE farm_id = ?").run(user.farm_id);
+          db.prepare("DELETE FROM parties WHERE farm_id = ?").run(user.farm_id);
+          for (const flock of body.flocks) {
+            const updated = db.prepare("UPDATE flocks SET birds = ?, name = ?, bird_type = ? WHERE id = ? AND farm_id = ?").run(
+              Number(flock.birds),
+              String(flock.name),
+              String(flock.bird_type),
+              Number(flock.id),
+              user.farm_id,
+            );
+            if (!updated.changes) throw new Error("Backup flock is not on this farm.");
+          }
+          for (const record of body.records) {
+            const payload = { ...record };
+            delete payload.id;
+            delete payload.flockId;
+            delete payload.kind;
+            delete payload.date;
+            db.prepare("INSERT INTO records (farm_id, flock_id, kind, record_date, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(
+              user.farm_id,
+              Number(record.flockId) || 0,
+              record.kind,
+              record.date,
+              JSON.stringify(payload),
+              new Date().toISOString(),
+            );
+          }
+          for (const party of body.parties) {
+            db.prepare("INSERT INTO parties (farm_id, kind, name, phone) VALUES (?, ?, ?, ?)").run(
+              user.farm_id,
+              party.kind,
+              party.name,
+              party.phone || "",
+            );
+          }
+          db.exec("COMMIT");
+        } catch (error) {
+          db.exec("ROLLBACK");
+          throw error;
+        }
+        audit(db, user, "restore", `farm ${user.farm_id}`);
+        json(res, 200, { ok: true, summary: summary(db, user.farm_id) });
         return;
       }
 

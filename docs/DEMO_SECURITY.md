@@ -27,7 +27,8 @@ Checked again on 2026-12-19 at about 17:14 Africa/Lagos. The live root `Last-Mod
 - A site-wide warning tells visitors not to enter real farm records.
 - Poultry rows saved in this demonstration are labeled as demonstration test data.
 - `next.config.js` declares browser security headers for a Node host. Static export does not apply `headers()`. `public/_headers` repeats those values for hosts that read that file.
-- Unused PDF and spreadsheet libraries with known advisories are removed from `package.json`. Next.js is moved to 15.5.31. After `npm audit fix`, the production audit still reports PostCSS advisories inside Next.js 15.5.31. The offered fix is Next.js 16, which was not installed because it is a breaking change.
+- Unused PDF and spreadsheet libraries with known advisories are removed from `package.json`. Next.js stays on 15.5.31. PostCSS is pinned to 8.5.35 through `overrides`. `npm audit --omit=dev` then reports 0 vulnerabilities. Next.js 16 was not installed.
+- Controlled acceptance and rollback steps are in `docs/ACCEPTANCE_AND_ROLLBACK.md`. The live demonstration was not republished.
 - The replacement dashboard reads demonstration sales, expenses, and inventory saved in the browser. It no longer shows the placeholder trends "+20.1%" and "+5.2%", and it no longer claims that farm sensors are connected.
 - Pull-request checks on `94e57ce` passed on Node 20 and Node 22: lint, type-check, 22 unit tests, the production build, and 10 accessibility tests.
 

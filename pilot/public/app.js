@@ -6,7 +6,7 @@ function detail(row) {
   if (row.kind === "mortality") return `${row.deaths} deaths`;
   if (row.kind === "growth") return `${row.averageKg} kg average`;
   if (row.kind === "medication") return row.product;
-  if (row.kind === "expense" || row.kind === "sale") return String(row.amount);
+  if (row.kind === "expense" || row.kind === "sale") return `${row.currency || "NGN"} ${row.amount}`;
   if (row.kind === "inventory") return `${row.item} × ${row.quantity}`;
   if (row.kind === "movement") return `${row.movement} ${row.birdsMoved}`;
   return row.kind;
@@ -48,7 +48,8 @@ async function dashboard() {
   const recordData = await api("/api/records");
   const parties = await api("/api/parties");
   const summary = recordData.summary;
-  const flockOptions = flockData.flocks.map((flock) => `<option value="${flock.id}">${flock.name} (${flock.birds} birds)</option>`).join("");
+  const flockOptions = flockData.flocks.map((flock) => `<option value="${flock.id}">${flock.name} · ${flock.birdType} · ${flock.birds} birds</option>`).join("");
+  const movement = Object.entries(summary.cashMovementByCurrency || {}).map(([currency, amount]) => `${currency} ${amount}`).join(" · ") || "NGN 0";
   app.innerHTML = `
     <section>
       <p>${me.name} · ${me.role} · ${me.farm.name}</p>
@@ -62,8 +63,9 @@ async function dashboard() {
       <div class="card">Feed kg<br><strong>${summary.feedKg}</strong></div>
       <div class="card">Bird-days<br><strong>${summary.birdDays}</strong></div>
       <div class="card">Eggs / bird-day<br><strong>${summary.eggsPerBirdDay}</strong></div>
-      <div class="card">Sales<br><strong>${summary.sales}</strong></div>
-      <div class="card">Expenses<br><strong>${summary.expenses}</strong></div>
+      <div class="card">Sales (NGN)<br><strong>${summary.sales}</strong></div>
+      <div class="card">Expenses (NGN)<br><strong>${summary.expenses}</strong></div>
+      <div class="card">Cash movement<br><strong>${movement}</strong></div>
     </section>
     <form id="record">
       <h2>Add a record</h2>
@@ -98,6 +100,14 @@ async function dashboard() {
       </label>
       <label>Birds moved <input name="birdsMoved" type="number" step="1" min="1"></label>
       <label>Amount <input name="amount" type="number" step="0.01" min="0"></label>
+      <label>Currency
+        <select name="currency">
+          <option value="NGN">NGN</option>
+          <option value="USD">USD</option>
+          <option value="GBP">GBP</option>
+          <option value="EUR">EUR</option>
+        </select>
+      </label>
       <label>Inventory item <input name="item"></label>
       <label>Quantity <input name="quantity" type="number" step="1" min="0"></label>
       <button>Save record</button>
@@ -131,6 +141,7 @@ async function dashboard() {
       movement: data.movement,
       birdsMoved: data.birdsMoved === "" ? undefined : Number(data.birdsMoved),
       amount: data.amount === "" ? undefined : Number(data.amount),
+      currency: data.currency,
       item: data.item,
       quantity: data.quantity === "" ? undefined : Number(data.quantity),
     };
